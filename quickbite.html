@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuickBite - Israel Cadorin</title>
+<meta name="description" content="QuickBite: back-end de delivery em microsserviços com Spring Boot e Spring Cloud.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav><a href="index.html">Início</a><span>·</span><a href="layers.html">Layers</a><span>·</span><b>QuickBite</b></nav>
+
+<h1>QuickBite</h1>
+<p class="lead">Back-end de uma plataforma de delivery em microsserviços. Projeto de estudo, 2025.</p>
+
+<p>Fiz o QuickBite para explorar o ecossistema Spring: separar um sistema em serviços,
+fazer eles conversarem, proteger tudo com JWT e manter testes e CI desde o começo.</p>
+
+<p><a href="https://github.com/icadorin/quick-bite-backend">Código no GitHub</a></p>
+
+<h2>Como está dividido</h2>
+<pre>
+           API Gateway (Spring Cloud)
+                    │
+   ┌────────────────┼────────────────┐
+   ▼                ▼                ▼
+ Auth            Product           Order
+ cadastro,       produtos,         pedidos
+ login, JWT      categorias,
+                 restaurantes
+
+ core: exceções, entidade base e contrato de erros
+       compartilhados entre os serviços
+</pre>
+
+<h2>O que eu aprendi refatorando</h2>
+<ul>
+  <li><b>Validação do JWT num lugar só.</b> A validação e a leitura dos dados do token foram para o
+  <code>JwtService</code>, e o filtro passou a usar só o que vem no token, sem ir ao banco a cada requisição.</li>
+  <li><b>Um contrato de erros para todos os serviços.</b> As exceções foram para o módulo <code>core</code>,
+  e todos os serviços passaram a responder erro no mesmo formato.</li>
+  <li><b>Regras de negócio no serviço, não no controller.</b> Por exemplo, uma categoria só pode ser
+  apagada se não tiver produtos, e as regras de preço ficam num método só.</li>
+  <li><b>Menos código repetido.</b> O mapeamento manual de DTOs foi trocado por MapStruct, e as entidades
+  passaram a herdar de uma entidade base.</li>
+  <li><b>Filtros com Specification.</b> As buscas com vários filtros opcionais passaram a usar
+  <code>JpaSpecificationExecutor</code>, tratando filtro vazio sem quebrar a consulta.</li>
+</ul>
+
+<h2>Stack</h2>
+<p>Java · Spring Boot · Spring Cloud (Gateway, Feign) · Spring Security · JWT com papéis (RBAC) ·
+PostgreSQL · JUnit · Mockito · GitHub Actions</p>
+
+<hr>
+<footer>© 2026 Israel Cadorin</footer>
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layers - Israel Cadorin</title>
+<meta name="description" content="Layers: SaaS de avaliação física com back-end em Java e Spring Boot.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav><a href="index.html">Início</a><span>·</span><b>Layers</b><span>·</span><a href="quickbite.html">QuickBite</a></nav>
+
+<h1>Layers</h1>
+<p class="lead">SaaS de avaliação física para personal trainers e avaliadores. 2026, em desenvolvimento.</p>
+
+<p>O avaliador cadastra os clientes e digita as medidas de dobras cutâneas. O Layers indica quais
+fórmulas servem para aquele cliente, calcula a composição corporal, compara as avaliações ao longo
+do tempo e gera o laudo em PDF.</p>
+
+<p class="note">Repositório privado.</p>
+
+<h2>Como funciona</h2>
+<pre>
+Navegador (React + TypeScript)
+   │  só exibe; não calcula nada
+   ▼
+API (Java 25 + Spring Boot 4)
+   ├─ validação das medidas
+   ├─ quais fórmulas servem para este cliente?
+   ├─ cálculo  ◄── 49 fórmulas descritas em YAML
+   ├─ auditoria (só grava, nunca altera)
+   └─ PostgreSQL
+
+PDF: a API devolve os dados do laudo
+     e o navegador monta o arquivo num Web Worker
+</pre>
+
+<h2>Decisões técnicas</h2>
+<dl>
+  <dt>Todo cálculo fica na API</dt>
+  <dd><i>Problema:</i> cálculo espalhado entre front e back pode dar números diferentes.<br>
+  <i>Decisão:</i> o front só exibe. O mesmo número aparece na tela, no PDF e no histórico.</dd>
+
+  <dt>O PDF é gerado no navegador</dt>
+  <dd><i>Problema:</i> gerar PDF consome muita CPU do servidor.<br>
+  <i>Decisão:</i> a API manda os dados prontos e o navegador monta o PDF num Web Worker.
+  Cada cliente gera o seu, e a tela não trava enquanto isso.</dd>
+
+  <dt>Fórmulas como dado, não como código</dt>
+  <dd><i>Problema:</i> 49 fórmulas, cada uma com população, faixa de idade e limites próprios.<br>
+  <i>Decisão:</i> cada fórmula é descrita em YAML e calculada por uma função pura, sem acesso a banco.
+  Fórmula nova é um arquivo novo, não um <code>if</code> novo.</dd>
+
+  <dt>Golden tests</dt>
+  <dd><i>Problema:</i> uma refatoração pode mudar um resultado sem ninguém perceber.<br>
+  <i>Decisão:</i> cada fórmula tem um teste com o valor esperado. Qualquer desvio quebra o build.</dd>
+
+  <dt>Refresh token rotativo</dt>
+  <dd><i>Problema:</i> um refresh token roubado daria acesso por muito tempo.<br>
+  <i>Decisão:</i> a cada uso ele é trocado por um novo. Se um token antigo aparece de novo,
+  a sessão inteira é derrubada.</dd>
+
+  <dt>Conferência diária com o Stripe</dt>
+  <dd><i>Problema:</i> um webhook pode falhar ou chegar fora de ordem.<br>
+  <i>Decisão:</i> todo dia as assinaturas são conferidas com o Stripe, e o plano no banco é corrigido se precisar.</dd>
+
+  <dt>Health check que não acorda o banco</dt>
+  <dd><i>Problema:</i> o banco (Neon) desliga quando ninguém usa, e a hospedagem confere o app a cada poucos segundos.<br>
+  <i>Decisão:</i> o health check usa o <i>liveness</i>, que não consulta o banco.</dd>
+</dl>
+
+<h2>O que tem dentro</h2>
+<ul>
+  <li>Mais de 600 testes automatizados com JUnit.</li>
+  <li>Access token JWT de 15 minutos, 2FA (TOTP) com segredo cifrado em AES-GCM, CSRF e rate limiting.</li>
+  <li>Planos Basic, Pro e Studio com Stripe, e cada rota confere o recurso do plano.</li>
+  <li>Exportação e exclusão de dados pelo próprio usuário (LGPD) e lixeira de 30 dias.</li>
+  <li>Deploy com Docker no Render, PostgreSQL no Neon e Dependabot.</li>
+</ul>
+<p class="note">Java 25 · Spring Boot 4 · Spring Security · JPA · PostgreSQL · JUnit · Stripe · Docker · React · TypeScript</p>
+
+<hr>
+<footer>© 2026 Israel Cadorin</footer>
+
+</body>
+</html>
